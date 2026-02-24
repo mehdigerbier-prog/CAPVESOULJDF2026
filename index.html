@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CAP Vesoul – Quelle femme êtes-vous ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --cream: #FDF8F4;
+    --rose: #E8C4B8;
+    --rose-deep: #C97B6E;
+    --blush: #F5E6DF;
+    --sage: #8BA888;
+    --gold: #C9A96E;
+    --charcoal: #2D2825;
+    --warm-gray: #8C7B72;
+    --white: #FFFFFF;
+    --shadow: rgba(45,40,37,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(232,196,184,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(201,169,110,0.12) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.25rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .screen.hidden { display: none; }
+
+  /* HEADER */
+  .logo-badge {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 2.5rem;
+    text-transform: uppercase;
+  }
+
+  /* HOME SCREEN */
+  .home-hero {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .home-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    line-height: 1.1;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+
+  .home-title em {
+    font-style: italic;
+    color: var(--rose-deep);
+    display: block;
+  }
+
+  .home-subtitle {
+    font-size: 0.95rem;
+    color: var(--warm-gray);
+    line-height: 1.6;
+    max-width: 320px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    border-radius: 2rem;
+    padding: 1rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover::after { background: rgba(255,255,255,0.08); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-rose {
+    background: var(--rose-deep);
+    color: var(--white);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--warm-gray);
+    border: 1.5px solid var(--rose);
+    border-radius: 2rem;
+    padding: 0.85rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn-outline:hover { background: var(--blush); }
+
+  /* DECORATIVE FLOWER */
+  .deco-flower {
+    font-size: 4rem;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 8px 20px rgba(232,196,184,0.4));
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 2rem;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--warm-gray);
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--rose);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-deep), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--white);
+    border-radius: 1.5rem;
+    padding: 2rem 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 32px var(--shadow);
+    animation: slideIn 0.35s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+    color: var(--charcoal);
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+
+  .answer-btn {
+    background: var(--blush);
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    padding: 0.875rem 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .answer-btn .answer-emoji { font-size: 1.4rem; }
+
+  .answer-btn:hover {
+    background: var(--rose);
+    border-color: var(--rose-deep);
+    transform: translateY(-2px);
+  }
+
+  .answer-btn.selected {
+    background: var(--rose-deep);
+    color: white;
+    border-color: var(--rose-deep);
+    transform: scale(0.97);
+  }
+
+  .answer-btn.single-col {
+    grid-column: 1 / -1;
+  }
+
+  /* RESULT SCREEN */
+  .result-card {
+    background: var(--white);
+    border-radius: 2rem;
+    padding: 2rem 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px var(--shadow);
+    text-align: center;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .result-badge {
+    display: inline-block;
+    background: var(--blush);
+    color: var(--rose-deep);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.9rem;
+    border-radius: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-emoji {
+    font-size: 4rem;
+    display: block;
+    margin: 0.5rem 0;
+    animation: bounce 0.6s ease 0.3s both;
+  }
+
+  @keyframes bounce {
+    from { transform: scale(0); }
+    60% { transform: scale(1.15); }
+    to { transform: scale(1); }
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--charcoal);
+    margin-bottom: 1rem;
+  }
+
+  .result-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--warm-gray);
+    text-align: left;
+    margin-bottom: 1rem;
+  }
+
+  .result-punchline {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--rose-deep);
+    padding: 1rem;
+    border-left: 3px solid var(--rose);
+    text-align: left;
+    margin: 1rem 0;
+    background: var(--blush);
+    border-radius: 0 0.75rem 0.75rem 0;
+  }
+
+  .result-tip {
+    background: var(--cream);
+    border-radius: 1rem;
+    padding: 0.875rem 1rem;
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    text-align: left;
+    margin-top: 0.5rem;
+  }
+
+  .result-tip strong { color: var(--charcoal); }
+
+  /* CONTACT FORM */
+  .contact-section {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 1.5rem;
+  }
+
+  .contact-card {
+    background: var(--charcoal);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    color: var(--cream);
+  }
+
+  .contact-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .contact-card p {
+    font-size: 0.82rem;
+    opacity: 0.7;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .form-field label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .form-field input {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-field input:focus { border-color: var(--rose); }
+  .form-field input::placeholder { opacity: 0.4; color: var(--cream); }
+
+  .rgpd-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .rgpd-check input[type=checkbox] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    accent-color: var(--rose-deep);
+    cursor: pointer;
+  }
+
+  .rgpd-check label {
+    font-size: 0.75rem;
+    opacity: 0.65;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  /* MINI GAME */
+  .mini-game-card {
+    background: var(--white);
+    border-radius: 2rem;
+    padding: 2rem 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 40px var(--shadow);
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+
+  .mini-game-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+
+  .mini-game-sub {
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    margin-bottom: 1.25rem;
+  }
+
+  .chaos-display {
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    color: var(--warm-gray);
+    line-height: 1.6;
+  }
+
+  .chaos-display.running {
+    animation: shake 0.4s ease infinite;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px) rotate(-1deg); }
+    75% { transform: translateX(4px) rotate(1deg); }
+  }
+
+  .game-result-bubble {
+    background: var(--blush);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    margin-top: 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--rose-deep);
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: none;
+  }
+
+  /* SHARE BUTTONS */
+  .share-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 1rem;
+  }
+
+  .btn-share {
+    border: none;
+    border-radius: 1.5rem;
+    padding: 0.9rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-pdf { background: var(--sage); color: white; }
+  .btn-pdf:hover { background: #7a9878; }
+  .btn-restart { background: var(--blush); color: var(--rose-deep); }
+  .btn-restart:hover { background: var(--rose); }
+
+  /* CONFETTI */
+  .confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--charcoal);
+    color: var(--cream);
+    padding: 0.75rem 1.5rem;
+    border-radius: 2rem;
+    font-size: 0.85rem;
+    z-index: 1000;
+    transition: transform 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* PDF PREVIEW hidden element */
+  #pdf-canvas { display: none; }
+
+  /* FOOTER */
+  .footer-note {
+    font-size: 0.72rem;
+    color: var(--warm-gray);
+    opacity: 0.6;
+    text-align: center;
+    margin-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Separator */
+  .separator {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 1rem auto;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 360px) {
+    .home-title { font-size: 2.2rem; }
+    .answers-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CONFETTI CONTAINER -->
+<div class="confetti-wrap" id="confetti-wrap"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ======================== SCREEN 1: HOME ======================== -->
+<div class="screen" id="screen-home">
+  <div class="logo-badge">✦ CAP Vesoul – Journée de la Femme</div>
+  <div class="home-hero">
+    <div class="deco-flower">🌸</div>
+    <div>
+      <h1 class="home-title">Quelle femme<em>êtes-vous ?</em></h1>
+      <div class="separator"></div>
+      <p class="home-subtitle">À l'occasion de la Journée Internationale des Droits des Femmes, CAP Vesoul vous invite à découvrir votre profil en 2 minutes. (Résultats potentiellement révélateurs 👀)</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary btn-rose" onclick="startQuiz('femme')">🌺 Je suis une femme</button>
+      <button class="btn-primary" onclick="startQuiz('homme')">🎩 Je suis un homme</button>
+      <button class="btn-outline" onclick="startQuiz('neutre')">👀 Je veux juste voir...</button>
+    </div>
+  </div>
+  <p class="footer-note">Salon de l'Habitat de Vesoul · 8 mars 2025<br>Association CAP Vesoul · Haute-Saône</p>
+</div>
+
+<!-- ======================== SCREEN 2: QUIZ ======================== -->
+<div class="screen hidden" id="screen-quiz">
+  <div class="logo-badge">✦ CAP Vesoul</div>
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="q-label">Question 1 / 10</span>
+      <span id="q-time">🕐 Environ 90s</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+  </div>
+  <div class="question-card" id="question-card">
+    <!-- injected by JS -->
+  </div>
+</div>
+
+<!-- ======================== SCREEN 3: RESULT ======================== -->
+<div class="screen hidden" id="screen-result">
+  <div class="logo-badge">✦ Votre profil CAP Vesoul</div>
+
+  <div class="result-card" id="result-card">
+    <!-- injected by JS -->
+  </div>
+
+  <!-- MINI GAME -->
+  <div class="mini-game-card">
+    <div class="mini-game-title">🏗️ La Grande Question du Salon...</div>
+    <p class="mini-game-sub">Selon CAP Vesoul — votre foyer survivra-t-il à un chantier de rénovation ?</p>
+    <div class="chaos-display" id="chaos-display">Appuyez sur "Lancer" pour le découvrir !</div>
+    <button class="btn-primary btn-rose" onclick="launchSimulation()">⚡ Lancer la simulation !</button>
+    <div class="game-result-bubble" id="game-result"></div>
+  </div>
+
+  <!-- CONTACT SECTION -->
+  <div class="contact-section">
+    <div class="contact-card">
+      <h3>📄 Recevez votre portrait en PDF</h3>
+      <p>Téléchargez votre résultat personnalisé — souvenir offert par CAP Vesoul !</p>
+      <div class="form-field">
+        <label>Votre prénom (facultatif)</label>
+        <input type="text" id="input-prenom" placeholder="Marie, Sophie, Jean...">
+      </div>
+      <div class="form-field">
+        <label>Email ou téléphone (facultatif)</label>
+        <input type="email" id="input-email" placeholder="pour recevoir votre PDF">
+      </div>
+      <div class="rgpd-check">
+        <input type="checkbox" id="rgpd-consent" value="1">
+        <label for="rgpd-consent">J'accepte que CAP Vesoul conserve mes coordonnées pour m'envoyer mon résultat. Données supprimées sous 30 jours. Aucun démarchage.</label>
+      </div>
+      <button class="btn-primary btn-rose" onclick="generatePDF()">💾 Générer mon PDF souvenir</button>
+    </div>
+  </div>
+
+  <div class="share-section">
+    <button class="btn-share btn-restart" onclick="resetQuiz()">🔄 Refaire le test</button>
+  </div>
+
+  <p class="footer-note">© CAP Vesoul · Données RGPD · Suppression auto 30 jours<br>Résultats 100% humoristiques, aucune valeur psychologique 😄</p>
+</div>
+
+<canvas id="pdf-canvas" width="595" height="842"></canvas>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const QUESTIONS = [
+  {
+    emoji: "🏠",
+    text: "Un artisan arrive avec 2h de retard et la mauvaise peinture. Votre réaction ?",
+    answers: [
+      { emoji: "😤", text: "Appel direct, devis annulé", scores: [2,0,0,0,1,0,0,0] },
+      { emoji: "☕", text: "Un café et on en reparle...", scores: [0,0,1,2,0,0,1,0] },
+      { emoji: "📱", text: "Avis Google en cours de rédaction", scores: [0,1,0,0,2,1,0,0] },
+      { emoji: "🤷", text: "C'était prévu, j'ai le plan B", scores: [0,0,0,0,0,0,0,2] },
+    ]
+  },
+  {
+    emoji: "💸",
+    text: "Le devis de cuisine dépasse le budget de 4000€. Vous...",
+    answers: [
+      { emoji: "🧮", text: "Contre-offre chiffrée sortie de nulle part", scores: [0,0,2,0,1,2,0,0] },
+      { emoji: "😍", text: "C'est beau, on trouve l'argent", scores: [2,0,0,0,2,0,0,0] },
+      { emoji: "📊", text: "Tableau Excel de réaffectation du budget", scores: [0,0,0,0,0,2,2,0] },
+      { emoji: "🛑", text: "Stop. On refait les plans from scratch", scores: [0,2,0,0,0,0,0,2] },
+    ]
+  },
+  {
+    emoji: "🛋️",
+    text: "Pour choisir le canapé, vous...",
+    answers: [
+      { emoji: "📌", text: "Mood board Pinterest depuis 6 mois", scores: [2,0,0,0,2,0,0,0] },
+      { emoji: "📐", text: "Plan au sol, 3 options comparées", scores: [0,0,2,0,0,1,2,0] },
+      { emoji: "❤️", text: "Coup de cœur instantané en magasin", scores: [1,0,0,2,0,0,0,0] },
+      { emoji: "🤝", text: "Tout le monde vote, décision collective", scores: [0,0,0,0,0,0,1,2] },
+    ]
+  },
+  {
+    emoji: "🌱",
+    text: "Votre rapport aux plantes d'intérieur ?",
+    answers: [
+      { emoji: "🌿", text: "30 plantes, toutes nommées", scores: [2,0,0,1,1,0,0,0] },
+      { emoji: "💀", text: "Cimetière de cactus à mon actif", scores: [0,0,0,2,0,0,0,1] },
+      { emoji: "📅", text: "Alarme d'arrosage sur le téléphone", scores: [0,1,0,0,0,2,2,0] },
+      { emoji: "🔍", text: "J'analyse la terre avant de les acheter", scores: [0,2,1,0,0,0,1,0] },
+    ]
+  },
+  {
+    emoji: "🗓️",
+    text: "Votre week-end idéal ressemble à...",
+    answers: [
+      { emoji: "🏡", text: "Réorganiser toute la maison", scores: [0,1,2,0,0,0,2,0] },
+      { emoji: "🛁", text: "Bain, bougie, néant total", scores: [0,0,0,2,0,0,0,1] },
+      { emoji: "🛒", text: "Expos, brocantes, inspiration déco", scores: [2,0,0,1,2,0,0,0] },
+      { emoji: "📋", text: "Liste d'avance + tout cocher", scores: [0,2,1,0,0,2,0,0] },
+    ]
+  },
+  {
+    emoji: "💡",
+    text: "Quelqu'un a encore laissé la lumière allumée. Vous...",
+    answers: [
+      { emoji: "📉", text: "Rappelez le coût annuel en kWh", scores: [0,0,0,0,0,2,2,0] },
+      { emoji: "😮‍💨", text: "Soufflez fort — ils savent", scores: [0,0,1,1,0,0,1,0] },
+      { emoji: "✉️", text: "Message vocal pédagogique dans le groupe", scores: [1,0,2,0,0,0,0,1] },
+      { emoji: "🤷", text: "L'éteignez et passez à autre chose", scores: [0,1,0,2,1,0,0,2] },
+    ]
+  },
+  {
+    emoji: "🔨",
+    text: "Une étagère à monter le samedi matin...",
+    answers: [
+      { emoji: "📖", text: "Notice lue deux fois, rien laissé au hasard", scores: [0,2,0,0,0,1,2,0] },
+      { emoji: "🎧", text: "YouTube + musique + improvisation", scores: [0,0,0,2,1,0,0,1] },
+      { emoji: "👩‍💼", text: "Délégation immédiate au premier volontaire", scores: [2,0,2,0,0,0,1,0] },
+      { emoji: "📐", text: "Niveau à bulle, crayon, règle. Millimètre par millimètre.", scores: [0,1,0,0,0,2,0,2] },
+    ]
+  },
+  {
+    emoji: "🏘️",
+    text: "Pour l'achat immobilier, votre superpouvoir c'est...",
+    answers: [
+      { emoji: "✨", text: "Visualiser le potentiel d'un bien vide", scores: [2,0,1,0,2,0,0,0] },
+      { emoji: "🧠", text: "Négocier -15% en souriant", scores: [0,0,2,0,0,2,1,0] },
+      { emoji: "📊", text: "Tableau comparatif sur 47 critères", scores: [0,1,0,0,0,1,2,1] },
+      { emoji: "💛", text: "Sentir que c'est 'le bon' dès l'entrée", scores: [1,0,0,2,1,0,0,0] },
+    ]
+  },
+  {
+    emoji: "📱",
+    text: "Un imprévu surgit un vendredi soir. Votre réflexe ?",
+    answers: [
+      { emoji: "🗺️", text: "Plan de contingence en 4 points, immédiatement", scores: [0,2,2,0,0,0,0,2] },
+      { emoji: "🧘", text: "Respiration, on verra demain matin", scores: [0,0,0,2,0,0,0,0] },
+      { emoji: "📞", text: "Téléphonez à 3 personnes pour délibérer", scores: [1,0,0,0,0,0,2,1] },
+      { emoji: "🔧", text: "Vous êtes déjà en train de régler ça", scores: [0,1,0,1,0,2,0,0] },
+    ]
+  },
+  {
+    emoji: "🎨",
+    text: "Refaire la déco d'une pièce, c'est pour vous...",
+    answers: [
+      { emoji: "🎭", text: "Un projet de vie de 6 semaines minimum", scores: [2,0,1,0,2,0,0,0] },
+      { emoji: "⚡", text: "3 heures et c'est plié, on verra si c'est beau", scores: [0,1,0,2,0,0,0,1] },
+      { emoji: "🏆", text: "Une mission avec budget, planning, fournisseurs", scores: [0,2,2,0,0,2,0,0] },
+      { emoji: "🤝", text: "L'occasion de réunir tout le monde", scores: [0,0,0,0,0,0,2,2] },
+    ]
+  },
+];
+
+// 8 profiles: index 0-7
+// [Architecte, ChefDeChantier, Stratège, ReineVoiraDemain, Visionnaire, Gestionnaire, Diplomate, Tornade]
+const PROFILES_FEMME = [
+  {
+    id: 0,
+    emoji: "🏛️",
+    title: "L'Architecte d'Intérieur Invisible",
+    desc: `Vous avez ce talent rare : tout change autour de vous, mais personne ne comprend exactement comment ni quand. Un matin, le salon est transformé, les cousins ont migré, la plante a changé de coin. Vous n'avez rien dit, rien annoncé. C'est juste… mieux.
+
+Votre vision est celle d'une artiste : chaque objet a sa place, chaque couleur son intention. Vous avez probablement un album Pinterest secret avec 300 épingles et une esthétique cohérente que vos proches ne verront jamais en entier.
+
+La maison est votre œuvre. Vous la peaufinez en silence. Et les gens qui y vivent ont juste l'impression de se sentir bien sans savoir pourquoi. Bravo, invisible architecte.`,
+    punchline: "\"Ce n'est pas du désordre, c'est une composition en cours.\"",
+    tip: "💡 Conseil : Expliquez votre vision à voix haute au moins une fois. Vos proches croient vivre dans un appartement. Ils vivent en réalité dans votre galerie."
+  },
+  {
+    id: 1,
+    emoji: "👷‍♀️",
+    title: "La Cheffe de Chantier du Quotidien",
+    desc: `Pour vous, la vie est un chantier permanent — et c'est exactement comme ça que vous l'aimez. Casque de sécurité non inclus, mais attitude de contremaître à 100%.
+
+Vous lisez les notices avant tout le monde. Vous rangez les vis par taille. Vous savez où est la clé Allen depuis 2017. Quand quelque chose est à monter, vous êtes déjà à genoux avec le tournevis avant même que la boite soit ouverte.
+
+Les artisans vous respectent (ou vous craignent un peu). Les devis sont lus ligne par ligne. Les travaux ne "partent pas en live" dans votre maison — vous tenez la barre, et ça se voit.`,
+    punchline: "\"Si tu veux que ce soit bien fait, appelle-moi. Sinon appelle qui tu veux.\"",
+    tip: "💡 Conseil : Prenez un jour de repos complet sans rien réparer. Votre corps a aussi besoin d'un permis de construire... pour se reposer."
+  },
+  {
+    id: 2,
+    emoji: "♟️",
+    title: "La Stratège Familiale",
+    desc: `Vous voyez la vie comme un jeu d'échecs où vous êtes simultanément joueuse, arbitre et architecte du plateau. Chaque décision est pensée à 3 coups d'avance.
+
+Budget familial ? Optimisé. Organisation des vacances ? Commencée en janvier. Gestion des conflits ? Anticipée avant qu'ils n'explosent. Vous avez le don de faire en sorte que tout le monde pense avoir pris la bonne décision — alors que c'était la vôtre depuis le début.
+
+On dit "famille soudée". On devrait dire "famille bien managée". Nuance importante.`,
+    punchline: "\"Ce n'est pas du contrôle, c'est de l'optimisation relationnelle.\"",
+    tip: "💡 Conseil : Laissez parfois le chaos s'installer. L'imprévu a parfois du bon... même si vous avez déjà un plan B pour ça."
+  },
+  {
+    id: 3,
+    emoji: "☁️",
+    title: "La Reine du 'On verra demain'",
+    desc: `Vous êtes une philosophe. Une vraie. Pendant que d'autres s'agitent pour des problèmes qui ne sont pas encore là, vous savourez l'instant présent avec une sagesse que peu peuvent s'offrir.
+
+L'artisan est en retard ? Il arrivera. Le devis n'est pas rendu ? Il viendra. La plante a l'air un peu molle ? Elle va sûrement reprendre. Votre calme olympique est soit une force naturelle incroyable, soit un mécanisme de défense parfaitement rodé.
+
+Dans les deux cas : vous dormez très bien la nuit. Et ça, c'est précieux.`,
+    punchline: "\"Le stress, c'est une chose que j'ai prévu de gérer... un de ces jours.\"",
+    tip: "💡 Conseil : Programmez une alarme pour une seule tâche difficile par semaine. Juste une. Vous verrez, ça ne fait pas si mal."
+  },
+  {
+    id: 4,
+    emoji: "✨",
+    title: "La Visionnaire Pinterest",
+    desc: `Votre cerveau fonctionne en palette de couleurs Pantone et en associations d'ambiances que vous seule comprenez. Vous voyez le "potentiel" là où les autres voient un mur crépi gris depuis 1987.
+
+Vous avez des albums photos de cuisines que vous ne ferez jamais, des tissus achetés pour des rideaux jamais cousus, et une vision absolument cohérente de la maison idéale qui s'affine depuis des années.
+
+L'exécution ? C'est un détail. C'est la vision qui compte. Et votre vision, elle est sublime.`,
+    punchline: "\"Ce n'est pas un bazar, c'est un mood board en 3D.\"",
+    tip: "💡 Conseil : Lancez UN projet jusqu'au bout avant d'en commencer trois autres. La satisfaction de l'achevé est différente de celle du rêvé."
+  },
+  {
+    id: 5,
+    emoji: "📊",
+    title: "La Gestionnaire Suprême du Budget",
+    desc: `Les chiffres ne vous font pas peur — ils vous obéissent. Vous connaissez le coût moyen du m² de parquet dans votre département. Vous avez une alerte de prix sur 4 sites différents pour le même réfrigérateur.
+
+Dans une discussion budgétaire, vous êtes celle qui sort le tableau Excel sur le téléphone. Avec les formules dedans. Et la projection sur 10 ans. Pour un canapé.
+
+Votre foyer est solide financièrement parce que vous n'avez laissé aucune fuite passer. Aucune. On n'est pas near d'un burn-out financier chez vous.`,
+    punchline: "\"Pourquoi payer plus cher ce qu'on peut avoir moins cher, mieux négocié ?\"",
+    tip: "💡 Conseil : Faites une dépense coup de cœur sans comparer les prix. Juste une fois. Pour voir ce que ça fait de vivre dangereusement."
+  },
+  {
+    id: 6,
+    emoji: "🕊️",
+    title: "La Diplomate du Couple",
+    desc: `Vous avez le rare talent de faire en sorte que tout le monde se sente entendu, même quand vous avez déjà décidé du résultat depuis le début de la conversation.
+
+Dans les discussions de déco, de travaux, d'organisation : vous écoutez, vous reformulez, vous trouvez le compromis acceptable pour tous — qui est souvent très proche de ce que vous vouliez initialement. Magie.
+
+Votre foyer est un espace de paix. Les tensions passent, les décisions restent. Vous êtes le ciment humain de tout ça.`,
+    punchline: "\"Je ne prends pas de décision seule. Je crée les conditions pour qu'on décide ensemble ce que j'avais en tête.\"",
+    tip: "💡 Conseil : Une fois par mois, dites directement ce que vous voulez sans passer par le mode diplomate. C'est aussi une forme de respect."
+  },
+  {
+    id: 7,
+    emoji: "🌪️",
+    title: "La Tornade Organisée",
+    desc: `De l'extérieur, votre vie ressemble à un tourbillon permanent. Des projets partout, des idées qui fusent, des sacs à moitié préparés, des listes commencées sur 4 supports différents.
+
+Et pourtant... tout arrive à l'heure. Tout est fait. La maison tourne. La famille est nourrie, habillée, et quelque part dans le bon ordre. C'est un mystère de l'univers que vous seule maîtrisez.
+
+Vous fonctionnez bien sous pression. En fait vous fonctionnez mieux sous pression. Le chaos, c'est votre zone de génie.`,
+    punchline: "\"Je sais exactement où est tout. Dans ma tête. C'est suffisant.\"",
+    tip: "💡 Conseil : Notez UN truc par jour quelque part de fixe. Juste un. Pour les autres qui vivent dans votre tornade."
+  }
+];
+
+// Profiles for men: reveals "quel type de femme lui correspond"
+const PROFILES_HOMME = [
+  {
+    id: 0, emoji: "🏛️",
+    title: "Votre match : L'Architecte d'Intérieur Invisible",
+    desc: `Vous avez besoin de quelqu'un qui transforme votre environnement sans que vous ayez à vous impliquer. Idéalement, vous remarquez que "c'est mieux" sans comprendre pourquoi. Vous êtes compatible avec une femme qui agit dans l'ombre pour un résultat spectaculaire.
+    
+Le diagnostic ? Vous aimez les bénéfices du changement mais pas trop le processus. C'est honnête. Soyez juste reconnaissant à la bonne personne.`,
+    punchline: "\"Eh, t'as changé un truc dans le salon ? — Moi ? Non, rien.\"",
+    tip: "💡 Conseil : La prochaine fois que quelque chose s'améliore chez vous, demandez à qui c'est dû. La réponse vous surprendra."
+  },
+  {
+    id: 1, emoji: "👷‍♀️",
+    title: "Votre match : La Cheffe de Chantier",
+    desc: `Vous avez besoin de quelqu'un qui gère les dossiers que vous oubliez d'ouvrir. Artisans, devis, planning de rénovation : vous avez la bonne foi mais pas toujours la rigueur. Votre match parfaite a la clé Allen dans la poche gauche et le numéro du plombier dans le répertoire.
+    
+Ensemble, vous formez une équipe redoutable : vous apportez l'enthousiasme, elle apporte... tout le reste.`,
+    punchline: "\"Non, non, laisse. Je gère ça.\" (dit-elle pour la 47e fois).",
+    tip: "💡 Conseil : Proposez de lire une notice jusqu'au bout. Juste une. C'est un geste d'amour."
+  },
+  {
+    id: 2, emoji: "♟️",
+    title: "Votre match : La Stratège Familiale",
+    desc: `Vous avez besoin de structure sans vous en rendre compte. Quelqu'un qui planifie à votre place tout en vous laissant croire que vous décidez. La Stratège Familiale est faite pour vous : elle voit à 6 mois, vous vivez à J+1. L'équilibre parfait.
+    
+Avertissement : vous pensez parfois avoir eu une bonne idée. C'était la sienne depuis 3 semaines.`,
+    punchline: "\"Quelle bonne idée tu as eue là chéri !\" 🙂",
+    tip: "💡 Conseil : Remerciez-la explicitement pour ce qu'elle anticipe. Ce n'est pas naturel pour elle d'avoir besoin de le entendre. Mais ça lui fait du bien quand même."
+  },
+  {
+    id: 3, emoji: "☁️",
+    title: "Votre match : La Reine du 'On verra demain'",
+    desc: `Vous correspondez à quelqu'un qui partage votre philosophie : inutile de s'affoler pour ce qui ne s'est pas encore produit. Ensemble, vous formez un couple zen... mais aussi un couple où les papiers d'impôts sont souvent rendus le dernier jour.
+    
+C'est beau comme mode de vie. Tant que quelqu'un surveille les délais.`,
+    punchline: "\"On a le temps.\" (Ils n'avaient pas le temps.)",
+    tip: "💡 Conseil : Désignez l'un de vous deux responsable officiel des deadlines. Tirez au sort si besoin. C'est urgent."
+  },
+  {
+    id: 4, emoji: "✨",
+    title: "Votre match : La Visionnaire Pinterest",
+    desc: `Vous êtes attiré par la créativité, l'imagination, les idées qui débordent. Votre match rêve grand, voit du potentiel partout, et rend chaque espace plus beau qu'il n'était. L'inconvénient : il y aura toujours un nouveau projet avant que l'ancien soit fini.
+    
+Vous devrez peut-être être celui qui dit "OK, mais finissons d'abord la cuisine."`,
+    punchline: "\"J'ai une idée pour la salle de bain.\" — \"On vient de finir la cuisine.\" — \"Justement !\"",
+    tip: "💡 Conseil : Laissez-la transformer un espace à sa façon, sans commenter. Regardez le résultat avant de donner votre avis."
+  },
+  {
+    id: 5, emoji: "📊",
+    title: "Votre match : La Gestionnaire Suprême",
+    desc: `Vous avez besoin de quelqu'un pour équilibrer votre rapport... disons, détendu... à l'argent. La Gestionnaire Suprême vous protègera de vous-même lors des achats impulsifs de matériel hi-fi ou d'un barbecue professionnel en janvier.
+    
+Elle aura toujours raison sur le budget. C'est inconfortable. C'est nécessaire.`,
+    punchline: "\"C'est pas cher !\" — Elle sort le tableau comparatif — \"...c'est pas donné non plus.\"",
+    tip: "💡 Conseil : Avant tout achat >200€, attendez 48h. Ce réflexe lui économise beaucoup de courage pour vous dire non."
+  },
+  {
+    id: 6, emoji: "🕊️",
+    title: "Votre match : La Diplomate du Couple",
+    desc: `Vous êtes du genre direct, parfois brusque dans vos décisions. Votre match idéale est celle qui adoucit vos angles et traduit vos pensées en quelque chose d'audible pour le reste de la famille. Elle est l'interprète de votre monde intérieur.
+    
+Sans elle, vos réunions familiales ressembleraient à des négociations d'après-match. Avec elle, ce sont des dîners.`,
+    punchline: "\"Ce qu'il voulait dire, c'est qu'il vous aime mais ne sait pas le montrer.\" — La Diplomate, en service permanent.",
+    tip: "💡 Conseil : Dites-lui merci directement. Sans filtre. Sans traduction. Juste merci."
+  },
+  {
+    id: 7, emoji: "🌪️",
+    title: "Votre match : La Tornade Organisée",
+    desc: `Vous aimez l'action, le mouvement, l'énergie. La Tornade Organisée vit à votre rythme, voire plus vite. Ensemble, vous êtes redoutables : vous ne restez jamais immobiles longtemps, et étrangement, tout finit par être fait.
+    
+Les week-ends sont intenses. Les vacances aussi. Reposez-vous pendant le trajet.`,
+    punchline: "\"On a le temps de faire 3 trucs avant midi.\" (Ils en ont fait 7.)",
+    tip: "💡 Conseil : Planifiez UN week-end complet sans aucun projet. Pour voir si vous savez encore ne rien faire ensemble."
+  }
+];
+
+// MINI GAME events
+const CHAOS_EVENTS = [
+  ["🚚 L'artisan arrive avec 2h de retard...", "📦 Et la mauvaise peinture...", "💸 Le devis a augmenté de 30%...", "🔨 Un mur load-bearing 'pas prévu'...", "🚿 La salle de bain est hors service 3 semaines..."],
+  ["🏗️ Les travaux commencent un lundi...", "📞 L'artisan ne répond plus le vendredi...", "🎨 La couleur choisie n'existe plus en stock...", "🔧 Un tuyau mal placé détecté trop tard...", "📋 Le permis de construire demandé après début des travaux..."]
+];
+
+const GAME_RESULTS = [
+  { emoji: "🏆", text: "Vous survivrez ! Le chantier vous a éprouvé·e, mais vous en sortez plus fort·e. Et votre maison est magnifique." },
+  { emoji: "🛌", text: "Le canapé sera votre nouveau lit pendant 3 semaines. Mais au moins, le salon sera parfait." },
+  { emoji: "👵", text: "Vous allez dormir chez votre mère. Elle était prévenue. Elle avait préparé la chambre." },
+  { emoji: "🏕️", text: "Vous avez monté une tente dans le jardin. Les voisins sont jaloux. Le chantier finira un jour." },
+  { emoji: "😂", text: "Votre couple a survécu. C'est le plus beau résultat possible. Le carrelage, on s'en fiche." }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQuestion = 0;
+let scores = [0,0,0,0,0,0,0,0];
+let gender = 'femme';
+let currentProfile = null;
+let gameRunning = false;
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+
+function startQuiz(g) {
+  gender = g;
+  currentQuestion = 0;
+  scores = [0,0,0,0,0,0,0,0];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQuestion];
+  const total = QUESTIONS.length;
+  document.getElementById('q-label').textContent = `Question ${currentQuestion+1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${((currentQuestion+1)/total)*100}%`;
+
+  const card = document.getElementById('question-card');
+  card.innerHTML = `
+    <span class="question-emoji">${q.emoji}</span>
+    <div class="question-text">${q.text}</div>
+    <div class="answers-grid">
+      ${q.answers.map((a, i) => `
+        <button class="answer-btn" onclick="selectAnswer(${i})">
+          <span class="answer-emoji">${a.emoji}</span>
+          <span>${a.text}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectAnswer(answerIndex) {
+  const q = QUESTIONS[currentQuestion];
+  const chosen = q.answers[answerIndex];
+
+  // Add scores
+  chosen.scores.forEach((s, i) => scores[i] += s);
+
+  // Flash selection
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons[answerIndex].classList.add('selected');
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 400);
+}
+
+function showResult() {
+  // Find best score
+  let maxScore = -1, maxIndex = 0;
+  scores.forEach((s, i) => { if(s > maxScore) { maxScore = s; maxIndex = i; } });
+
+  const profiles = (gender === 'homme') ? PROFILES_HOMME : PROFILES_FEMME;
+  currentProfile = profiles[maxIndex];
+
+  const card = document.getElementById('result-card');
+  const isHomme = gender === 'homme';
+
+  card.innerHTML = `
+    <div class="result-badge">${isHomme ? '🎩 Votre compatibilité' : '🌸 Votre profil'}</div>
+    <span class="result-emoji">${currentProfile.emoji}</span>
+    <h2 class="result-title">${currentProfile.title}</h2>
+    <div class="separator"></div>
+    <p class="result-desc">${currentProfile.desc.replace(/\n/g,'<br>')}</p>
+    <div class="result-punchline">${currentProfile.punchline}</div>
+    <div class="result-tip">${currentProfile.tip}</div>
+  `;
+
+  showScreen('screen-result');
+  launchConfetti();
+}
+
+// ============================================================
+// MINI GAME
+// ============================================================
+
+function launchSimulation() {
+  if (gameRunning) return;
+  gameRunning = true;
+
+  const display = document.getElementById('chaos-display');
+  const gameResult = document.getElementById('game-result');
+  gameResult.style.display = 'none';
+  display.classList.add('running');
+
+  const events = CHAOS_EVENTS[Math.floor(Math.random() * CHAOS_EVENTS.length)];
+  let i = 0;
+
+  display.textContent = events[0];
+
+  const interval = setInterval(() => {
+    i++;
+    if (i < events.length) {
+      display.textContent = events[i];
+    } else {
+      clearInterval(interval);
+      display.classList.remove('running');
+      display.textContent = '🤯 Résultat final...';
+
+      setTimeout(() => {
+        const result = GAME_RESULTS[Math.floor(Math.random() * GAME_RESULTS.length)];
+        display.textContent = '';
+        gameResult.textContent = `${result.emoji} ${result.text}`;
+        gameResult.style.display = 'block';
+        gameRunning = false;
+      }, 800);
+    }
+  }, 900);
+}
+
+// ============================================================
+// PDF GENERATION
+// ============================================================
+
+async function generatePDF() {
+  const consent = document.getElementById('rgpd-consent').checked;
+  const prenom = document.getElementById('input-prenom').value.trim() || '';
+  const email = document.getElementById('input-email').value.trim();
+
+  if (email && !consent) {
+    showToast('⚠️ Merci de cocher la case RGPD pour recevoir votre PDF');
+    return;
+  }
+
+  if (!currentProfile) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ format: 'a4', unit: 'mm' });
+
+  const W = 210, H = 297;
+
+  // Background
+  doc.setFillColor(253, 248, 244);
+  doc.rect(0, 0, W, H, 'F');
+
+  // Top band
+  doc.setFillColor(232, 196, 184);
+  doc.rect(0, 0, W, 55, 'F');
+
+  // Logo text
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(45, 40, 37);
+  doc.text('CAP VESOUL', W/2, 12, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 80, 70);
+  doc.text('Journée Internationale des Droits des Femmes · Salon de l\'Habitat', W/2, 18, { align: 'center' });
+
+  // Emoji as text
+  doc.setFontSize(36);
+  doc.text(currentProfile.emoji, W/2, 44, { align: 'center' });
+
+  // Title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(45, 40, 37);
+
+  const titleLines = doc.splitTextToSize(currentProfile.title, 160);
+  doc.text(titleLines, W/2, 70, { align: 'center' });
+
+  // Prenom line
+  if (prenom) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(12);
+    doc.setTextColor(201, 123, 110);
+    doc.text(`Portrait de ${prenom}`, W/2, 83, { align: 'center' });
+  }
+
+  // Separator line
+  doc.setDrawColor(232, 196, 184);
+  doc.setLineWidth(0.5);
+  doc.line(25, 88, 185, 88);
+
+  // Description
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(80, 65, 60);
+
+  // Clean description text
+  const cleanDesc = currentProfile.desc.replace(/\n\n/g, ' ').replace(/\n/g, ' ');
+  const descLines = doc.splitTextToSize(cleanDesc, 160);
+  doc.text(descLines, 25, 96);
+
+  let yPos = 96 + (descLines.length * 5) + 6;
+
+  // Punchline box
+  doc.setFillColor(245, 230, 223);
+  const punchClean = currentProfile.punchline.replace(/"/g, '"').replace(/"/g, '"');
+  const punchLines = doc.splitTextToSize(punchClean, 150);
+  const boxH = punchLines.length * 5.5 + 10;
+  doc.roundedRect(20, yPos, 170, boxH, 3, 3, 'F');
+
+  doc.setFont('helvetica', 'bolditalic');
+  doc.setFontSize(10);
+  doc.setTextColor(201, 123, 110);
+  doc.text(punchLines, W/2, yPos + 8, { align: 'center' });
+  yPos += boxH + 8;
+
+  // Tip
+  const tipClean = currentProfile.tip.replace('💡 Conseil : ', 'Conseil : ');
+  const tipLines = doc.splitTextToSize(tipClean, 155);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(100, 85, 80);
+  doc.text(tipLines, 27, yPos);
+  yPos += tipLines.length * 4.8 + 12;
+
+  // Footer
+  doc.setFillColor(45, 40, 37);
+  doc.rect(0, H - 30, W, 30, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(253, 248, 244);
+  doc.text('CAP Vesoul', W/2, H - 18, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(200, 180, 170);
+  doc.text('Résultats humoristiques · Données RGPD · Suppression automatique 30 jours', W/2, H - 11, { align: 'center' });
+  doc.text('Salon de l\'Habitat de Vesoul · 8 mars 2025', W/2, H - 6, { align: 'center' });
+
+  // Save
+  const filename = prenom ? `CAP-Vesoul-${prenom}.pdf` : 'CAP-Vesoul-Mon-Profil.pdf';
+  doc.save(filename);
+
+  showToast('✅ PDF téléchargé ! Merci et à bientôt sur notre stand 💐');
+
+  // If email provided, show info message
+  if (email && consent) {
+    setTimeout(() => {
+      showToast(`📧 Dans une vraie intégration, votre PDF serait envoyé à ${email}`);
+    }, 3000);
+  }
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function resetQuiz() {
+  currentQuestion = 0;
+  scores = [0,0,0,0,0,0,0,0];
+  currentProfile = null;
+  showScreen('screen-home');
+}
+
+function launchConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#E8C4B8', '#C97B6E', '#C9A96E', '#8BA888', '#F5E6DF', '#2D2825'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width = (Math.random() * 8 + 6) + 'px';
+    p.style.height = (Math.random() * 8 + 6) + 'px';
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    p.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    p.style.animationDelay = (Math.random() * 1.5) + 's';
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), 5000);
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
